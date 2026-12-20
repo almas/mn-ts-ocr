@@ -14,9 +14,24 @@ pip install -r requirements.txt
 bash scripts/setup.sh                 # downloads the OCR fonts
 python cli.py ocr page.png            # --layout column|line, --json for boxes
 python app.py                         # web UI on http://127.0.0.1:7860 (MN_HOST / MN_PORT)
+python server.py                      # HTTP OCR for blogmn.net /lang-tools on 127.0.0.1:7861
 ```
 
 Add `--cpu` to run without a GPU.
+
+### HTTP service for blogmn.net Scan
+
+`server.py` is a small JSON endpoint for blogmn.net's `/lang-tools` scan tab: send the image
+body to `POST /ocr` (`X-OCR-Layout: page|column|line`, optional), receive
+`{"text": "...", "columns": [...]}`. Configure blogmn.net with
+`NEXT_OCR_TS_URL=http://127.0.0.1:7861/ocr` (or a tunnel address). Environment:
+`MN_OCR_HOST` (default 127.0.0.1), `MN_OCR_PORT` (default 7861), `MN_OCR_DEVICE`
+(default: CUDA when available, otherwise CPU), `MN_OCR_MODEL` (default
+`models/ocr/best.pt`). `GET /health` checks the service without loading the model.
+
+```bash
+curl -X POST --data-binary @page.png -H "X-OCR-Layout: page" http://127.0.0.1:7861/ocr
+```
 
 ## How it works
 
